@@ -1,0 +1,30 @@
+# .NET Build Outputs
+bin/
+obj/
+
+# DLL Dependencies
+dll/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.DotSettings.user
+*.DotSettings
+
+# Visual Studio Code
+.vscode/
+
+# Rider
+.idea/
+
+# NuGet
+*.nupkg
+
+# OS Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Publish Output
+publish/
