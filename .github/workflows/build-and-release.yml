@@ -11,8 +11,8 @@ on:
 
 jobs:
   build:
-    name: Build SignServer (Windows)
-    runs-on: windows-latest
+    name: Build SignServer (Linux x64)
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -29,11 +29,11 @@ jobs:
       - name: Build
         run: dotnet build newsign.csproj --configuration Release --no-restore
 
-      - name: Publish (win-x64, single-file)
+      - name: Publish (linux-x64, single-file)
         run: >
           dotnet publish newsign.csproj
           --configuration Release
-          --runtime win-x64
+          --runtime linux-x64
           --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
@@ -42,8 +42,10 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SignServer-win-x64
-          path: ./publish/SignServer.exe
+          name: SignServer-linux-x64
+          path: |
+            ./publish/SignServer
+            ./publish/custom_sbox.bin
 
   release:
     name: Create GitHub Release
@@ -57,12 +59,14 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v4
         with:
-          name: SignServer-win-x64
+          name: SignServer-linux-x64
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          files: SignServer.exe
+          files: |
+            SignServer
+            custom_sbox.bin
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
