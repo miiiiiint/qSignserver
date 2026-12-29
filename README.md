@@ -2,44 +2,9 @@
 
 Linux NTQQ `wrapper.node` 签名服务，C#/.NET 实现。
 
-## 环境要求
+使用前需自行从对应版本的 QQ 安装目录中提取 `wrapper.node`。
 
-- Linux x64
-- .NET 9.0 SDK（编译）或 Runtime（运行）
-- Linux NTQQ `wrapper.node` 及其运行时依赖
-- GCC（`wrapper.node` 目录缺少 `libsymbols.so` 时需要，用于自动生成）
-
-## 文件说明
-
-| 文件 | 说明 |
-|------|------|
-| `signserver.cs` | 服务端源码，负责加载 Linux ELF 原生模块、调用签名函数并提供 HTTP 服务 |
-| `newsign.csproj` | .NET 项目文件 |
-| `wrapper.node` | Linux NTQQ 原生模块，包含 `sign` 函数 |
-| `custom_sbox.bin` | `--hybrid` 混合缓存模式使用的 256 字节 S-box |
-| `oracle_cache.json` | `--hybrid` 模式运行时生成的持久化缓存 |
-| `windows-archive/` | 归档的原 Windows 版本文件 |
-| `LICENSE` | AGPL-3.0 许可证 |
-
-## 快速开始
-
-### 1. 编译
-
-```bash
-# 发布 Linux x64 单文件可执行程序
-dotnet publish newsign.csproj \
-  -c Release \
-  -r linux-x64 \
-  --self-contained true \
-  -p:PublishSingleFile=true \
-  -p:IncludeNativeLibrariesForSelfExtract=true \
-  -o ./publish
-
-# 开发时也可直接运行
-dotnet run --project newsign.csproj -- --wrapper ./wrapper.node --port 8080
-```
-
-### 2. 运行
+## 运行
 
 ```bash
 # 默认监听 0.0.0.0:8080，使用当前目录下的 wrapper.node
@@ -64,7 +29,7 @@ dotnet run --project newsign.csproj -- --wrapper ./wrapper.node --port 8080
 
 `custom_sbox.bin` 需要与可执行文件位于同一目录（项目编译时会自动复制到输出目录）。
 
-### 3. 参数说明
+## 参数说明
 
 | 参数 | 默认值 | 说明 |
 |------|--------|------|
@@ -81,7 +46,7 @@ dotnet run --project newsign.csproj -- --wrapper ./wrapper.node --port 8080
 | `--no-anticheat-patch` | 默认启用补丁 | 禁用 FGESDK 反作弊补丁及签名上下文初始化 |
 | `--skip-self-test` | 关闭 | 跳过启动时的 `wtlogin.login` 自检 |
 
-### 4. 运行时依赖
+## 运行时依赖
 
 `wrapper.node` 自身的动态库依赖需要能被系统动态链接器解析；不同 QQ 版本依赖可能不同，可用 `ldd wrapper.node` 查看，缺失时按启动报错安装对应系统库。
 
@@ -102,7 +67,7 @@ dotnet run --project newsign.csproj -- --wrapper ./wrapper.node --port 8080
 
 如果 `wrapper.node` 所在目录不存在 `libsymbols.so`，服务会写入 `libsymbols.c` 并调用 `/usr/bin/gcc` 自动生成该文件，此时需要安装 GCC 且该目录可写；也可以提前自行编译 `libsymbols.so` 放到该目录以跳过生成。
 
-### 5. 支持的 QQ 版本
+## 支持的 QQ 版本
 
 | QQ 版本 | 偏移 | 签名长度 |
 |----------|------|----------|
@@ -113,7 +78,7 @@ dotnet run --project newsign.csproj -- --wrapper ./wrapper.node --port 8080
 
 已知版本会使用内置偏移表，未知版本会通过特征码自动探测偏移，也可以使用 `--offset` 手动指定。
 
-### 6. 混合缓存
+## 混合缓存
 
 `--hybrid` 会按 `(cmd, MD5(src))` 缓存 `wrapper.node` 的首次签名结果，后续相同请求由纯托管实现计算签名，减少重复的原生调用。缓存默认持久化到 `oracle_cache.json`，可通过 `--hybrid-cache` 修改路径。
 
