@@ -7,7 +7,7 @@ Linux NTQQ `wrapper.node` 签名服务，C#/.NET 实现。
 - Linux x64
 - .NET 9.0 SDK（编译）或 Runtime（运行）
 - Linux NTQQ `wrapper.node` 及其运行时依赖
-- GCC（首次运行时会自动生成 `libsymbols.so`）
+- GCC（`wrapper.node` 目录缺少 `libsymbols.so` 时需要，用于自动生成）
 
 ## 文件说明
 
@@ -83,7 +83,9 @@ dotnet run --project newsign.csproj -- --wrapper ./wrapper.node --port 8080
 
 ### 4. 运行时依赖
 
-以下系统库会在启动时按 soname 尝试预加载，需要保证系统或 `wrapper.node` 所在目录中可被动态链接器找到：
+`wrapper.node` 自身的动态库依赖需要能被系统动态链接器解析；不同 QQ 版本依赖可能不同，可用 `ldd wrapper.node` 查看，缺失时按启动报错安装对应系统库。
+
+服务启动时会以 `RTLD_GLOBAL` 方式尝试预加载以下常见库，**加载失败会跳过且不会阻止启动**，因此它们不是全部强制依赖；只有当 `wrapper.node` 实际需要对应库时才必须安装：
 
 - `libgnutls.so.30`
 - `libssl.so.3`
@@ -98,7 +100,7 @@ dotnet run --project newsign.csproj -- --wrapper ./wrapper.node --port 8080
 - `librtmp.so.1`
 - `libssh2.so.4`
 
-首次运行时，服务会在 `wrapper.node` 所在目录使用 GCC 自动生成 `libsymbols.so`，因此该目录需要可写并安装 GCC。
+如果 `wrapper.node` 所在目录不存在 `libsymbols.so`，服务会写入 `libsymbols.c` 并调用 `/usr/bin/gcc` 自动生成该文件，此时需要安装 GCC 且该目录可写；也可以提前自行编译 `libsymbols.so` 放到该目录以跳过生成。
 
 ### 5. 支持的 QQ 版本
 
