@@ -15,6 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="windows-archive\**\*.cs" />
     <None Update="custom_sbox.bin"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
