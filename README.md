@@ -1,6 +1,6 @@
 # SignServer
 
-Linux NTQQ `wrapper.node` 签名服务，C#/.NET 实现。
+Linux NTQQ `wrapper.node` 签名服务，C#/.NET 实现。[去除了部分检测位，不确定是否全部干净，目前测试未出现异常]
 
 使用前需自行从对应版本的 QQ 安装目录中提取 `wrapper.node`。
 
